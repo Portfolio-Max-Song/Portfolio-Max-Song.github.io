@@ -1,8 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import { galleryProjects } from '../data/gallery';
 
-const images = import.meta.glob<ImageMetadata>(
+const imageLoaders = import.meta.glob<ImageMetadata>(
   [
     '../assets/images/fusion-gallery/*.png',
     // Keep the previously omitted top view hidden when files are renumbered.
@@ -10,43 +11,93 @@ const images = import.meta.glob<ImageMetadata>(
   ],
   { import: 'default' }
 );
-// The filename numbers control the gallery's order, from left to right by row.
-const photos = Object.entries(images).sort(([a], [b]) =>
-  a.localeCompare(b, undefined, { numeric: true })
-);
-const galleryPhotos = (await Promise.all(photos.map(async ([path, loadImage]) => {
-  let src: ImageMetadata;
-  try {
-    src = await loadImage();
-  } catch (error) {
-    // Vite can retain an old glob entry after a photo is deleted in Explorer.
-    // Let local editing continue; production builds still report image errors.
-    if (!import.meta.env.DEV) throw error;
-    return null;
-  }
-  return { path, src };
-}))).filter((photo): photo is NonNullable<typeof photo> => photo !== null);
+
+const files = Object.entries(imageLoaders)
+  .map(([path, loadImage]) => {
+    const file = path.split('/').pop()?.replace(/\.png$/i, '') ?? '';
+    const match = file.match(/^(\d+)\s+-\s+(.+?)\s+-\s+(.+)$/);
+    if (!match) return null;
+    return {
+      loadImage,
+      order: Number(match[1]),
+      sourceName: match[2],
+      view: match[3],
+    };
+  })
+  .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
+  .sort((a, b) => a.order - b.order);
+
+const viewLabels: Record<string, string> = {
+  Isometric: 'isometric',
+  Front: 'front',
+  Right: 'right',
+  Top: 'top',
+};
+
+const galleryGroups = (
+  await Promise.all(
+    galleryProjects.map(async (project) => {
+      const entries = files
+        .filter((file) => file.sourceName === project.sourceName)
+        .slice(0, 3);
+      const views = (
+        await Promise.all(
+          entries.map(async (entry) => {
+            let src: ImageMetadata;
+            try {
+              src = await entry.loadImage();
+            } catch (error) {
+              // Vite can retain an old glob entry after a photo is deleted in Explorer.
+              // Let local editing continue; production builds still report image errors.
+              if (!import.meta.env.DEV) throw error;
+              return null;
+            }
+            return {
+              ...entry,
+              src,
+              viewLabel: viewLabels[entry.view] ?? entry.view.toLowerCase(),
+            };
+          })
+        )
+      ).filter((view): view is NonNullable<typeof view> => view !== null);
+      return { ...project, views };
+    })
+  )
+).filter((group) => group.views.length > 0);
 ---
 
-<section class="projects-gallery" aria-labelledby="gallery-title">
-  <h2 id="gallery-title">Gallery</h2>
-  <div class="tile-grid">
-    {
-      galleryPhotos.map(({ path, src }) => (
-        <button type="button" class="tile-media gallery-media" aria-haspopup="dialog">
-          <Image
-            src={src}
-            alt={`${path.split('/').pop()?.replace(/\.png$/, '').replace(/^\d+ - /, '').replace(/ - /g, ' ')} CAD view`}
-            class="tile-image"
-            data-zoom-src={src.src}
-            data-zoom-width={src.width}
-            data-zoom-height={src.height}
-            widths={[480, 960]}
-            sizes="(min-width: 749px) 227px, (min-width: 501px) 50vw, 100vw"
-            loading="lazy"
-          />
-        </button>
-      ))
-    }
-  </div>
-</section>
+<div class="gallery-rows">
+  {
+    galleryGroups.map((project) => (
+      <section
+        class="gallery-row"
+        data-title={project.title}
+        data-desc={project.description}
+        aria-label={project.title}
+      >
+        <div class="gallery-grid">
+          {project.views.map((view) => (
+            <button
+              type="button"
+              class="tile-media gallery-media"
+              aria-label={`Enlarge ${project.title} ${view.viewLabel} view`}
+              aria-haspopup="dialog"
+            >
+              <Image
+                src={view.src}
+                alt={`${project.title} ${view.viewLabel} CAD view`}
+                class="tile-image"
+                data-zoom-src={view.src.src}
+                data-zoom-width={view.src.width}
+                data-zoom-height={view.src.height}
+                widths={[480, 960]}
+                sizes="(min-width: 749px) 227px, 31vw"
+                loading="lazy"
+              />
+            </button>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</div>

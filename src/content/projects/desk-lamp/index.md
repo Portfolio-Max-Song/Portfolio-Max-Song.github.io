@@ -14,6 +14,7 @@ skills:
   - Electronics Integration (LED Strips)
 hero: ./images/lamp-cad-1.jpg
 heroAlt: The desk lamp in Fusion 360
+draft: true
 ---
 
 <p class="text-full">I had an LED desk lamp that worked amazingly until its plastic base cracked from being bent too far. I wanted to keep some of the same features, like the adjustable light, but this time I also wanted to be able to change the color temperature, and to design and make every part of the lamp except the electronics myself. The bigger goal was a lamp with electronics that are easy to replicate, so the same idea could carry into future projects.</p>

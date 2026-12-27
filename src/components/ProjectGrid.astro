@@ -2,6 +2,13 @@
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 
+interface Props {
+  titleTag?: 'h2' | 'h3';
+}
+
+const { titleTag = 'h2' } = Astro.props;
+const TitleTag = titleTag;
+
 // `order` is set in each project's frontmatter: the work history first,
 // newest at the top, then the personal projects.
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
@@ -31,7 +38,7 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
             )}
           </div>
           <div class="tile-text">
-            <h2 class="tile-title">{data.title}</h2>
+            <TitleTag class="tile-title">{data.title}</TitleTag>
             <p class="tile-date">{data.date}</p>
             <p class="tile-blurb">{data.blurb}</p>
           </div>
