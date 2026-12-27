@@ -15,6 +15,7 @@ skills:
   - Cost Analysis
 hero: ./images/shoe-rack.jpg
 heroAlt: The printed connectors on the print bed
+draft: true
 ---
 
 <p class="text-full">In my first few months living in an apartment, I had a pile of shoes sitting outside my door. I wanted a shoe rack that wouldn't need screws or adhesive, could be modified to fit any apartment, was easy to assemble and take apart for moving, and reused old materials. Most importantly, it had to be a lot cheaper than buying one. I took this project on during finals week to give myself a break from studying, and I wanted to finish it before I left for break.</p>

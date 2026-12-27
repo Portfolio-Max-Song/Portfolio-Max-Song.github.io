@@ -2,30 +2,12 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import OrgMark from '../components/OrgMark.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
 import ProjectPopup from '../components/ProjectPopup.astro';
 import SocialIcon from '../components/SocialIcon.astro';
 import FusionGallery from '../components/FusionGallery.astro';
 import { site, socials, orgs } from '../site';
 import headshot from '../assets/images/headshot.jpg';
-
-// Each row opens its project's popup. `slug` is the project's folder name.
-const lists = [
-  {
-    heading: 'Internships & Organizations',
-    rows: [
-      { slug: 'contoro', icon: 'contoro', name: 'Contoro Robotics', category: 'Test Fixtures, Controls & Manufacturing', year: '2026' },
-      { slug: 'trel', icon: 'trel', name: 'Texas Rocket Engineering Lab', category: 'Composites & Structures', year: '2025' },
-    ],
-  },
-  {
-    heading: 'Projects',
-    rows: [
-      { slug: 'song-leather', icon: 'leather', name: 'Song Leather', category: 'Product Design & Leatherworking', year: '2020' },
-      { slug: 'macropad', icon: 'macropad', name: 'The Macropad', category: 'CAD, Printing & Soldering', year: '2024' },
-      { slug: 'record-player', icon: 'record', name: 'The RFID Record Player', category: 'Electronics & 3D Printing', year: '2021' },
-    ],
-  },
-] as const;
 ---
 
 <Base title={site.name}>
@@ -34,12 +16,6 @@ const lists = [
       <div>
         <h1 class="hero-title">{site.name}</h1>
         <p class="hero-tagline">{site.tagline}</p>
-        <div class="hero-links">
-          <a href="#contact">Contact</a>
-          <a href="/about.html">About</a>
-          <a href="/projects.html">Projects</a>
-          <a href={site.resume} target="_blank" rel="noopener">Resume</a>
-        </div>
       </div>
       <Image src={headshot} alt="Max Song" class="hero-photo" width={840} />
     </div>
@@ -60,30 +36,8 @@ const lists = [
       <p>I enjoy making simple, useful, and repeatable things that get used.</p>
     </div>
 
-    {
-      lists.map((list) => (
-        <section class="home-section">
-          <h2 class="section-label">
-            <a href="/projects.html">{list.heading}</a>
-          </h2>
-          <div class="home-rows" data-home-rows>
-            {list.rows.map((row) => (
-              <a href={`/projects/${row.slug}.html`} class="home-row">
-                <span class="home-row-icon">
-                  <OrgMark name={row.icon} />
-                </span>
-                <span class="home-row-name">{row.name}</span>
-                <span class="home-row-category">{row.category}</span>
-                <span class="home-row-year">{row.year}</span>
-              </a>
-            ))}
-          </div>
-        </section>
-      ))
-    }
-
-    <section id="contact" class="contact">
-      <h2>Contact</h2>
+    <section id="contact" class="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
       <ul class="contact-links">
         {
           socials.map((s) => (
@@ -100,29 +54,23 @@ const lists = [
         }
       </ul>
     </section>
-    <FusionGallery />
+
+    <section id="projects" class="home-projects" aria-labelledby="home-projects-title">
+      <div class="section-head">
+        <h2 id="home-projects-title">
+          <a class="section-title-link" href="/projects.html">Projects</a>
+        </h2>
+      </div>
+      <ProjectGrid titleTag="h3" />
+    </section>
+
+    <section id="gallery" class="home-gallery" aria-labelledby="home-gallery-title">
+      <div class="section-head">
+        <h2 id="home-gallery-title">Gallery</h2>
+      </div>
+      <FusionGallery />
+    </section>
   </main>
 
   <ProjectPopup />
 </Base>
-
-<script>
-  // Hovering a row lifts it and dims the rest of its list. Driven from the
-  // rows rather than :hover, so crossing the gap between two rows doesn't
-  // flash the whole list back to full strength.
-  for (const list of document.querySelectorAll<HTMLElement>('[data-home-rows]')) {
-    const rows = [...list.children] as HTMLElement[];
-    for (const row of rows) {
-      row.addEventListener('pointerenter', (event) => {
-        if (event.pointerType === 'touch') return;
-        for (const other of rows) {
-          other.classList.toggle('is-active', other === row);
-          other.classList.toggle('is-dimmed', other !== row);
-        }
-      });
-    }
-    list.addEventListener('pointerleave', () => {
-      for (const row of rows) row.classList.remove('is-active', 'is-dimmed');
-    });
-  }
-</script>

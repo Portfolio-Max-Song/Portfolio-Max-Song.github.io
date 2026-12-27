@@ -10,12 +10,11 @@ export const site = {
 };
 
 export const nav = [
-  { label: 'Home', href: '/' },
-  { label: 'Contact', href: '/#contact' },
-  { label: 'About', href: '/about.html' },
-  { label: 'Projects', href: '/projects.html' },
-  { label: 'Resume', href: site.resume, external: true },
-];
+  { label: 'Home', href: '/', icon: 'home' },
+  { label: 'Gallery', href: '/gallery.html', icon: 'gallery' },
+  { label: 'Contact', href: '/#contact', icon: 'contact' },
+  { label: 'About', href: '/about.html', icon: 'about' },
+] as const;
 
 // Outbound links to the places Max has worked, referenced from the Home blurb
 // and the About page so the URL lives in one spot.

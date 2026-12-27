@@ -44,6 +44,10 @@ const { open = false, closeTo } = Astro.props;
   hidden
 >
   <img alt="" />
+  <div class="lightbox-meta" data-lightbox-meta hidden>
+    <span class="lightbox-title" data-lightbox-title></span>
+    <span class="lightbox-desc" data-lightbox-desc></span>
+  </div>
 </div>
 
 {
@@ -86,9 +90,14 @@ const { open = false, closeTo } = Astro.props;
     const carousels = new Set<() => void>();
     const lightbox = document.querySelector<HTMLElement>('[data-lightbox]')!;
     const zoomed = lightbox.querySelector('img')!;
+    const zoomMeta = lightbox.querySelector<HTMLElement>('[data-lightbox-meta]')!;
+    const zoomTitle = lightbox.querySelector<HTMLElement>('[data-lightbox-title]')!;
+    const zoomDesc = lightbox.querySelector<HTMLElement>('[data-lightbox-desc]')!;
     // The zoom's transform transition, after which a closed zoom is removed.
     const ZOOM_MS = 320;
+    const META_GAP = 10;
     let zoomSource: HTMLImageElement | null = null;
+    let zoomReserve = 0;
     let zoomTimer = 0;
 
     let isOpen = !popup.hidden;
@@ -214,8 +223,9 @@ const { open = false, closeTo } = Astro.props;
     }
 
     // Where a zoomed image ends up: centred, as large as its own pixels allow,
-    // within 92% of the screen's width and 88% of its height.
-    function zoomBox(img: HTMLImageElement) {
+    // within 92% of the screen's width and 88% of its height. A gallery
+    // caption below the image reserves vertical room for the meta widget.
+    function zoomBox(img: HTMLImageElement, caption = 0) {
       const shown = img.getBoundingClientRect();
       // Responsive thumbnails report a density-adjusted natural size. Their
       // width/height attributes retain the full image's dimensions.
@@ -224,12 +234,25 @@ const { open = false, closeTo } = Astro.props;
       const ratio = sourceWidth / sourceHeight;
       let w = Math.min(window.innerWidth * 0.92, Math.max(sourceWidth, shown.width));
       let h = w / ratio;
-      const maxH = window.innerHeight * 0.88;
+      const maxH = window.innerHeight * 0.88 - caption;
       if (h > maxH) {
         h = maxH;
         w = h * ratio;
       }
-      return { x: (window.innerWidth - w) / 2, y: (window.innerHeight - h) / 2, w, h };
+      return {
+        x: (window.innerWidth - w) / 2,
+        y: (window.innerHeight - (h + caption)) / 2,
+        w,
+        h,
+      };
+    }
+
+    function galleryMeta(img: HTMLImageElement) {
+      const row = img.closest<HTMLElement>('.gallery-row');
+      if (!row) return null;
+      const title = row.dataset.title ?? '';
+      const desc = row.dataset.desc ?? '';
+      return title || desc ? { title, desc } : null;
     }
 
     // The transform that shrinks the zoomed image back onto its source.
@@ -244,7 +267,20 @@ const { open = false, closeTo } = Astro.props;
     function zoomIn(img: HTMLImageElement) {
       clearTimeout(zoomTimer);
       zoomSource = img;
-      const box = zoomBox(img);
+      const meta = galleryMeta(img);
+      if (meta) {
+        zoomTitle.textContent = meta.title;
+        zoomDesc.textContent = meta.desc;
+        zoomMeta.hidden = false;
+      } else {
+        zoomTitle.textContent = '';
+        zoomDesc.textContent = '';
+        zoomMeta.hidden = true;
+      }
+      lightbox.hidden = false;
+      const reserve = meta ? META_GAP + zoomMeta.offsetHeight : 0;
+      zoomReserve = reserve;
+      const box = zoomBox(img, reserve);
       zoomed.src = img.dataset.zoomSrc || img.src;
       zoomed.alt = img.alt;
       Object.assign(zoomed.style, {
@@ -255,7 +291,13 @@ const { open = false, closeTo } = Astro.props;
         transition: 'none',
         transform: fromSource(img, box),
       });
-      lightbox.hidden = false;
+      if (meta) {
+        Object.assign(zoomMeta.style, {
+          left: `${box.x}px`,
+          top: `${box.y + box.h + META_GAP}px`,
+          width: `${box.w}px`,
+        });
+      }
       // Commit the starting point, so the zoom transitions out of it.
       void zoomed.offsetWidth;
       zoomed.style.transition = '';
@@ -269,7 +311,7 @@ const { open = false, closeTo } = Astro.props;
     function zoomOut() {
       if (!zoomSource) return;
       const source = zoomSource;
-      zoomed.style.transform = fromSource(zoomSource, zoomBox(zoomSource));
+      zoomed.style.transform = fromSource(zoomSource, zoomBox(zoomSource, zoomReserve));
       lightbox.classList.remove('is-open');
       zoomSource = null;
       if (!isOpen) setPageInert(false);
@@ -277,6 +319,7 @@ const { open = false, closeTo } = Astro.props;
       (source.closest<HTMLElement>('.gallery-media') ?? panel).focus({ preventScroll: true });
       zoomTimer = window.setTimeout(() => {
         lightbox.hidden = true;
+        zoomMeta.hidden = true;
         zoomed.removeAttribute('src');
       }, ZOOM_MS);
     }
