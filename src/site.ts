@@ -23,7 +23,7 @@ export const orgs = {
   trel: 'https://texasrocketlab.ae.utexas.edu/',
   inventionworks: 'https://inventionworks.engr.utexas.edu/',
   aimLab: 'https://aim.me.uh.edu/',
-  songLeather: 'https://sites.google.com/view/songleather/home',
+  songLeather: 'https://songleather.github.io/',
 };
 
 // `icon` keys map to the inlined brand marks in components/SocialIcon.astro.

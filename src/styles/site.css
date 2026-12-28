@@ -1322,3 +1322,254 @@ a:hover {
 .website-button:hover {
   background-color: var(--surface-2);
 }
+/* --- Song Leather: hand-laid page ----------------------------------------- */
+.sl-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 23px;
+  align-items: center;
+}
+
+.project-body>.sl-grid {
+  width: 70%;
+  margin-inline: auto;
+}
+
+.project-body>.sl-row {
+  margin-top: 23px;
+}
+
+.sl-text>*+* {
+  margin-top: 14.4px;
+}
+
+.sl-text p {
+  margin-block: 0;
+}
+
+.sl-text p+p {
+  margin-top: 14.4px;
+}
+
+.sl-video {
+  display: block;
+  width: 100%;
+}
+
+.sl-row p:has(> img) {
+  margin: 0;
+}
+
+.sl-row img,
+.sl-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  margin: 0;
+}
+
+.sl-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5.8px;
+}
+
+.sl-tile {
+  background: #fff;
+  padding: 5.8px;
+}
+
+.sl-duo p {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5.8px;
+  align-items: center;
+}
+
+/* Four square tiles; the images arrive as one paragraph. */
+.sl-squares p,
+.sl-grid p {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5.8px;
+  margin: 0;
+}
+
+.sl-squares p>img {
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #fff;
+}
+
+.sl-grid p {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sl-grid.is-large p {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sl-grid p>img {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.project-body>.sl-grid+.sl-grid {
+  margin-top: 5.8px;
+}
+
+/* One corner radius for every picture and the video. Pictures on a white
+   card are rounded by the card, not by themselves. */
+.sl-video,
+.sl-tile,
+.sl-squares img,
+.sl-pair img,
+.sl-photo img,
+.sl-grid img {
+  border-radius: 8px;
+}
+
+.project-body .sl-tile img {
+  border-radius: 0;
+}
+/* Image blocks take their height from the text beside them: they add none of
+   their own to the row, stretch to fill it, and fit their pictures inside. */
+@container project-body (min-width: 520px) {
+  .sl-row {
+    align-items: stretch;
+  }
+
+  .sl-row>.sl-text,
+  .sl-row>p {
+    align-self: center;
+  }
+
+  .sl-row:has(> .sl-stack) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .sl-row>.sl-stack,
+  .sl-row>.sl-squares {
+    contain: size;
+  }
+
+  .sl-stack.is-side {
+    flex-direction: row;
+  }
+
+  .sl-stack>.sl-tile,
+  .sl-stack>p {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+  }
+
+  .sl-tile>p,
+  .sl-squares>p {
+    height: 100%;
+    margin: 0;
+  }
+
+  .sl-squares>p {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .sl-squares>p {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .sl-row .sl-tile img,
+  .sl-row .sl-squares p>img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+    object-fit: contain;
+  }
+
+  .sl-row .sl-stack>p>img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+/* The CAD and render cards, and the photo beside the conclusion. */
+.sl-pair p {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5.8px;
+  margin: 0;
+}
+
+.sl-pair img {
+  background: #fff;
+}
+
+/* Narrow upright cards, so the long text beside them gets the width. */
+.sl-row .sl-pair img {
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+}
+
+.sl-photo p {
+  margin: 0;
+}
+
+@container project-body (min-width: 520px) {
+  .sl-row:has(> .sl-pair) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .sl-row:has(> .sl-photo) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .sl-row>.sl-pair,
+  .sl-row>.sl-photo {
+    contain: size;
+  }
+
+  .sl-pair p,
+  .sl-photo p {
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .sl-row .sl-pair img,
+  .sl-row .sl-photo img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+
+  .sl-row .sl-photo img {
+    object-fit: cover;
+  }
+}
+@container project-body (max-width: 519px) {
+
+  .sl-row,
+  .sl-row:has(> .sl-squares) {
+    grid-template-columns: 1fr;
+  }
+
+  .sl-stack,
+  .sl-squares,
+  .sl-pair,
+  .sl-photo,
+  .sl-row>p {
+    width: 65%;
+    margin-inline: auto;
+  }
+
+  .project-body>.sl-grid {
+    width: 100%;
+  }
+
+  .sl-grid p {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -101,6 +101,9 @@ function proseFrom(src, next) {
 
 export default function rehypeProjectLayout() {
   return (tree, file) => {
+    // A page that lays itself out by hand opts out of the pairing below.
+    if (tree.children.some((n) => /layout: manual/.test(n.value ?? ''))) return;
+
     const src = tree.children.filter((n) => !isBlank(n));
     const out = [];
     let i = 0;
