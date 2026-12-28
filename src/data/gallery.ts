@@ -21,6 +21,12 @@ export const galleryProjects: GalleryProject[] = [
     description: 'Stand that holds the WDT tool upright.',
   },
   {
+    sourceName: 'Natalies Pond',
+    title: "Natalie's Pond",
+    description:
+      'Modular 3D-printed koi pond brick set with translucent water, a layered lotus, and a koi.',
+  },
+  {
     sourceName: 'Bolt Action Pen',
     title: 'Bolt Action Pen',
     description: 'Machined aluminum pen with a brass bolt-action mechanism.',
@@ -29,6 +35,12 @@ export const galleryProjects: GalleryProject[] = [
     sourceName: 'Desk Lamp No.1',
     title: 'Desk Lamp',
     description: 'Minimal desk lamp.',
+  },
+  {
+    sourceName: 'Drone',
+    title: 'FPV Drone',
+    description:
+      '5-inch FPV drone built on a printed one-piece frame with a DJI O4 camera.',
   },
   {
     sourceName: 'Phone Case Velocity',
@@ -80,5 +92,11 @@ export const galleryProjects: GalleryProject[] = [
     sourceName: 'Desk Tea Tray',
     title: 'Desk Tea Tray',
     description: 'Flat tea tray with three circular recesses.',
+  },
+  {
+    sourceName: 'Laser Sheet Rig',
+    title: 'Laser Sheet Rig',
+    description:
+      'Servo-driven laser sheet tower that scans a vibrating shell to record its mode shapes.',
   },
 ];
