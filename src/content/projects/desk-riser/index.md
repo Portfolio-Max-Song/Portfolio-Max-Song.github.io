@@ -11,8 +11,9 @@ description: >-
 skills:
   - Woodworking & Joinery
   - Fusion 360 (Parametric Modeling)
-hero: ./images/woodworking-desk-riser-cad.jpg
-heroAlt: The desk riser in Fusion 360
+hero: ./images/desk-riser-finished.jpg
+heroAlt: The finished desk riser on a workbench
+thumb: ./images/desk-riser-finished-square.jpg
 ---
 
 ![The desk riser in Fusion 360](./images/woodworking-desk-riser-cad.jpg "right")
