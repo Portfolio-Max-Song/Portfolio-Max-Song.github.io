@@ -158,10 +158,11 @@ export default function rehypeProjectLayout() {
       }
 
       // A run whose first image is titled "grid" becomes a three-column grid
-      // of square tiles.
-      if (run[0].properties?.title === 'grid') {
+      // of square tiles. "grid-4" gives four columns of wider 4:3 tiles.
+      const grid = run[0].properties?.title;
+      if (grid === 'grid' || grid === 'grid-4') {
         delete run[0].properties.title;
-        out.push(wrap(['image-grid'], run.map((im) => wrap(['image-grid-cell'], [im]))));
+        out.push(wrap(['image-grid', ...(grid === 'grid-4' ? ['is-four'] : [])], run.map((im) => wrap(['image-grid-cell'], [im]))));
         i = next;
         continue;
       }

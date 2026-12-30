@@ -61,3 +61,18 @@ Once we had a combined design, we split the body into seven panels and modeled e
 <p class="text-full">If I had spent more time at PL-8, I would have optimized the shell with FEA and CFD instead of relying on intuition, although this would have taken much longer. I would also have practiced manufacturing a few panels at a smaller scale first, to get real data on whether our design was as manufacturable as we thought it was.</p>
 
 <p class="text-full">Although I didn't achieve as much in PL-8 as I was hoping, it sparked my love for design, since this project allowed for a lot of creativity. Thank you to the PL-8 team for letting me be a part of such an ambitious project!</p>
+
+<h2 class="text-centered">Looking Back</h2>
+
+<p class="text-full">Since then, I've spent some time looking back at the project and thinking about how I could have developed the car better. In December 2026, I returned to my original line drawings and made a personal redesign in Blender as a design study. I reworked the front, cabin, wheels, and rear, and added a full interior.</p>
+
+![Front view of the redesign](./images/redesign-front.jpg "grid-4")
+![Left side view of the redesign](./images/redesign-left.jpg)
+![Right side view of the redesign](./images/redesign-right.jpg)
+![Rear view of the redesign](./images/redesign-rear.jpg)
+![The door, handle and fuel flap](./images/redesign-door.jpg)
+![The two seats with the roof and glass hidden](./images/redesign-cabin-seats.jpg)
+![The center console and screens](./images/redesign-cabin-console.jpg)
+![The four exhaust tips in the center of the rear](./images/redesign-exhaust.jpg)
+
+<p class="caption">Rear inspired by the McLaren Speedtail, interior by the Lamborghini Revuelto and Koenigsegg Gemera</p>

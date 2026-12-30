@@ -956,6 +956,22 @@ a:hover {
   margin: 0;
 }
 
+/* Four columns of wider tiles, for renders of a whole car; two on a phone. */
+.image-grid.is-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.image-grid.is-four .image-grid-cell img {
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+}
+
+@container project-body (max-width: 519px) {
+  .image-grid.is-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Images with no prose between them: side by side, uncropped but consistent. */
 .image-row {
   display: grid;
