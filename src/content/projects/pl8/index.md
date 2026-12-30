@@ -20,8 +20,9 @@ skills:
   - Systems Integration (Chassis & Powertrain)
   - Rendering
   - Team Collaboration
-hero: ./images/shell-cad.jpg
-heroAlt: CAD model of the PL-8 hypercar shell
+hero: ./images/redesign-hero.jpg
+thumb: ./images/redesign-hero-square.jpg
+heroAlt: Three-quarter front view of the redesigned PL-8 hypercar
 ---
 
 From August 2024 to January 2025, I was a shell engineer for Project PL-8, a student organization working to build the first student-built two-seater hypercar. On a shell team of just two, I led the design of the car's outer shell panels and how they integrated with the chassis, working closely with the chassis and powertrain teams.
