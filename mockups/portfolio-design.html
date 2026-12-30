@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; }
+  body { font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  *, *::before, *::after { box-sizing: border-box; }
+  button { font: inherit; }
+  [hidden] { display: none !important; }
+
+  .mock {
+    --bg: #52321b; --surface-1: #754633; --surface-2: #7c4b37; --surface-3: #83503c;
+    --border: #925f4b; --text-muted: #c5a697; --text-soft: #e4cbc0; --text: #f7ede7; --text-hover: #fff;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    width: 100%; max-width: 100%; margin: 0 auto; color: var(--text);
+  }
+
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 0 2px 10px; color: var(--foreground, #2c211b); font-size: 11.5px; line-height: 1; }
+  .seg { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--card, rgba(130, 100, 80, .12)); border: 1px solid var(--border, rgba(130, 100, 80, .24)); }
+  .seg-btn { appearance: none; border: 0; background: transparent; cursor: pointer; color: var(--muted-foreground, #7c6b60); padding: 6px 11px; border-radius: 999px; font-size: 11.5px; line-height: 1; font-weight: 500; transition: background .2s, color .2s; }
+  .seg-btn.is-on { background: #754633; color: #fff; }
+  .seg-btn:focus-visible, .device-btn:focus-visible { outline: 2px solid #925f4b; outline-offset: 2px; }
+  .toolbar .spacer { flex: 1 1 8px; }
+  .hint { color: var(--muted-foreground, #8b7a70); white-space: nowrap; }
+  .device-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; appearance: none; border: 1px solid var(--border, rgba(130, 100, 80, .24)); background: var(--card, rgba(130, 100, 80, .08)); color: var(--foreground, #2c211b); padding: 6px 10px; border-radius: 999px; font-size: 11.5px; line-height: 1; font-weight: 500; }
+  .device-btn svg { width: 13px; height: 13px; display: block; }
+  .notes { margin: 11px 2px 0; display: flex; flex-wrap: wrap; gap: 5px 14px; color: var(--muted-foreground, #7c6b60); font-size: 11px; line-height: 1.5; }
+  .notes span { display: inline-flex; align-items: baseline; gap: 5px; }
+  .notes b { color: var(--foreground, #2c211b); font-weight: 600; }
+
+  .stage { position: relative; container-type: inline-size; width: 100%; max-width: 100%; margin: 0 auto; border-radius: 16px; overflow: hidden; background: var(--bg); color: var(--text); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 18px 52px rgba(0, 0, 0, .22), 0 2px 8px rgba(0, 0, 0, .12); transition: max-width .32s var(--ease), border-radius .32s var(--ease); }
+  .stage.is-mobile { max-width: 390px; border-radius: 28px; border-color: rgba(255, 255, 255, .18); box-shadow: 0 20px 56px rgba(0, 0, 0, .3), 0 0 0 1px rgba(0, 0, 0, .35); }
+  .chrome { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 13px; background: #3b2414; border-bottom: 1px solid rgba(255, 255, 255, .08); color: #c5a697; font-size: 11px; }
+  .lights { display: flex; gap: 5px; flex: none; }
+  .lights i { display: block; width: 8px; height: 8px; border-radius: 50%; background: #704a37; }
+  .lights i:nth-child(1) { background: #b46a52; }
+  .lights i:nth-child(2) { background: #c89a62; }
+  .lights i:nth-child(3) { background: #8f8a5e; }
+  .url { flex: 1; min-width: 0; max-width: 360px; margin: 0 auto; padding: 3px 12px; text-align: center; border-radius: 6px; background: rgba(0, 0, 0, .16); color: #e4cbc0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mock-tag { flex: none; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: #c5a697; }
+  .stage.is-mobile .mock-tag { display: none; }
+
+  .viewport { height: 840px; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(228, 203, 192, .34) transparent; overscroll-behavior: contain; scroll-behavior: smooth; }
+  .viewport::-webkit-scrollbar { width: 6px; }
+  .viewport::-webkit-scrollbar-thumb { background: rgba(228, 203, 192, .28); border-radius: 999px; }
+  .stage.is-mobile .viewport { height: 740px; }
+  .screen { min-height: 100%; padding-bottom: 96px; }
+
+  .stage :where(h1, h2, h3, p) { margin: 0; }
+  .stage a { color: inherit; }
+  .page { max-width: 748.8px; margin: 0 auto; padding: 50px 17.3px 0; }
+  .stage.is-mobile .page { padding-top: 34.6px; }
+  .page-title { font-size: clamp(34.6px, 5cqw, 57.6px); line-height: 1; font-weight: 500; letter-spacing: -.03em; margin: 0 0 34.6px; }
+
+  /* Home */
+  .hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(201.6px, 1fr)); gap: 40.3px; align-items: center; }
+  .hero-title { font-size: clamp(40.3px, 6.5cqw, 74.9px); line-height: 1; font-weight: 500; letter-spacing: -.03em; text-align: left; margin-left: -.06em; }
+  .hero-tagline { margin-top: 8.6px; font-size: 14.4px; color: var(--text-muted); }
+  .hero-photo { display: block; width: 100%; max-width: 302.4px; height: auto; justify-self: end; border-radius: 8px; }
+  .stage.is-mobile .hero { grid-template-columns: 1fr; gap: 24px; }
+  .stage.is-mobile .hero-photo { justify-self: center; max-width: 250px; }
+  .intro { margin-top: 40.3px; font-size: 13px; line-height: 1.65; }
+  .intro p + p { margin-top: 14.4px; }
+  .intro a { text-decoration: underline; text-decoration-color: var(--border); text-decoration-thickness: 1px; text-underline-offset: 2.2px; }
+  .intro a:hover { color: var(--text-hover); }
+  .contact { max-width: 489.6px; margin-top: 64px; padding-top: 23px; border-top: 1px solid var(--border); scroll-margin-top: 14.4px; }
+  .contact h2 { font-size: 25.9px; line-height: 1.15; font-weight: 500; letter-spacing: -.03em; margin: 0 0 11.5px; }
+  .contact-links { display: flex; flex-direction: column; gap: 7.2px; margin: 0; padding: 0; list-style: none; font-size: 12.2px; line-height: 1.5; }
+  .contact-links a { display: inline-flex; align-items: center; gap: 8.6px; width: fit-content; text-decoration: none; text-underline-offset: 2.2px; }
+  .contact-links a:hover { color: var(--text-hover); text-decoration: underline; text-decoration-color: var(--border); }
+  .ico { width: 14px; height: 14px; flex: none; display: block; }
+  .home-projects, .home-gallery { margin-top: 69.1px; padding-top: 23px; border-top: 1px solid var(--border); }
+  .section-head { margin-bottom: 17.3px; }
+  .section-head h2 { font-size: 25.9px; line-height: 1.15; font-weight: 500; letter-spacing: -.03em; }
+  .section-title-link,
+  .section-title-link:hover,
+  .section-title-link:active { color: inherit; text-decoration: none; cursor: pointer; }
+  .section-title-link:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 2px; }
+
+  /* Projects: 3 across desktop, 2 across phone */
+  .tile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34.6px 17.3px; }
+  .stage.is-mobile .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .tile { display: flex; flex-direction: column; gap: 11.5px; color: var(--text); text-decoration: none; transition: opacity .35s ease; outline-offset: 4px; }
+  .tile:hover { color: var(--text); }
+  .tile:focus-visible { outline: 2px solid var(--text); }
+  .tile-media { position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 5.8px; background: var(--surface-3); }
+  .tile-img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+  .tile-text { display: flex; flex-direction: column; gap: 4.3px; }
+  .tile-title { font-size: 17.3px; line-height: 1.15; font-weight: 500; letter-spacing: -.03em; }
+  .tile-date { font-size: 10.8px; line-height: 1.5; color: var(--text-muted); }
+  .tile-blurb { margin-top: 4.3px; font-size: 11.5px; line-height: 1.45; color: var(--text); }
+  .stage.is-mobile .tile-title { font-size: 14px; }
+  .stage.is-mobile .tile-date, .stage.is-mobile .tile-blurb { font-size: 10.2px; }
+
+  /* Gallery: 3 across at every width, no visible row titles */
+  .gallery-row + .gallery-row { margin-top: 28.8px; }
+  .gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17.3px; }
+  .gallery-media { display: block; border: 0; padding: 0; width: 100%; cursor: zoom-in; background: #fff; }
+  .gallery-media .tile-img { object-fit: contain; background: #fff; }
+  .gallery-media:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .stage.is-mobile .gallery-row + .gallery-row { margin-top: 20px; }
+  .stage.is-mobile .gallery-grid { gap: 8.6px; }
+
+  @media (hover: hover) {
+    .tile:hover .tile-img { transform: scale(1.05); }
+    .gallery-media:hover .tile-img { transform: scale(1.05); }
+  }
+
+  /* About / profile */
+  .about-body { font-size: 13px; line-height: 1.65; }
+  .about-body > * + * { margin-top: 14.4px; }
+  .about-body a { text-decoration: underline; text-decoration-color: var(--border); text-decoration-thickness: 1px; text-underline-offset: 2.2px; }
+  .about-body a:hover { color: var(--text-hover); }
+  .page-title + .about-body { margin-top: -8px; }
+  .photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34.6px var(--gutter); margin-top: 46.1px; }
+  .photo-grid img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 5.8px; }
+  .stage.is-mobile .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; margin-top: 34px; }
+
+  /* Floating dock: shorter pill, 4 icons */
+  .dock { position: absolute; left: 50%; bottom: 13px; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 1px; padding: 4px; max-width: calc(100% - 20px); border-radius: 999px; background: rgba(47, 25, 12, .86); border: 1px solid rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 12px 30px rgba(0, 0, 0, .38); }
+  .dock-link { display: flex; align-items: center; height: 36px; padding: 0 11px; border-radius: 999px; color: var(--text-muted); text-decoration: none; white-space: nowrap; transition: background .2s ease, color .2s ease; -webkit-tap-highlight-color: transparent; }
+  .dock-link svg { width: 18px; height: 18px; flex: none; display: block; }
+  .dock-link .label { display: block; max-width: 0; margin-left: 0; opacity: 0; overflow: hidden; font-size: 11.5px; line-height: 1; font-weight: 500; letter-spacing: -.01em; transform: translateX(-3px); transition: max-width .3s var(--ease), opacity .18s ease, transform .3s var(--ease), margin-left .3s var(--ease); }
+  .dock-link:hover, .dock-link:focus-visible { background: rgba(255, 255, 255, .08); color: var(--text-hover); }
+  .dock-link:hover .label, .dock-link:focus-visible .label { max-width: 76px; margin-left: 7px; opacity: 1; transform: none; }
+  .dock-link:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .dock-link.is-active { background: var(--surface-1); color: var(--text); }
+  .dock-link.is-active:hover, .dock-link.is-active:focus-visible { background: var(--surface-2); }
+  .stage.is-mobile .dock-link { padding: 0 9px; }
+  .stage.is-mobile .dock-link .label { max-width: 76px; margin-left: 6px; opacity: 1; transform: none; }
+  @media (hover: none) {
+    .dock-link .label { max-width: 76px; margin-left: 7px; opacity: 1; transform: none; }
+  }
+  @container (max-width: 340px) {
+    .stage.is-mobile .dock { padding: 3px; gap: 0; }
+    .stage.is-mobile .dock-link { padding: 0 6px; }
+    .stage.is-mobile .dock-link .label { margin-left: 4px; font-size: 10.5px; }
+  }
+
+  /* Lightbox: image first, borderless title widget below it */
+  .lightbox { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 28px 30px; background: rgba(20, 12, 8, .82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+  .lightbox.is-open { opacity: 1; pointer-events: auto; }
+  .lightbox-figure { display: flex; flex-direction: column; align-items: stretch; gap: 10px; max-width: 86%; max-height: 90%; }
+  .lightbox-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 9px 13px; border-radius: 10px; background: rgba(47, 25, 12, .86); box-shadow: 0 10px 26px rgba(0, 0, 0, .22); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .lightbox-title { flex: none; font-size: 12px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; color: var(--text); }
+  .lightbox-desc { min-width: 0; font-size: 11px; line-height: 1.35; color: var(--text-muted); text-align: right; }
+  .lightbox-figure img { display: block; align-self: center; max-width: 100%; max-height: 650px; object-fit: contain; border-radius: 8px; background: #fff; box-shadow: 0 20px 60px rgba(0, 0, 0, .45); transform: scale(.94); transition: transform .24s var(--ease); }
+  .lightbox.is-open .lightbox-figure img { transform: none; }
+  .lightbox-hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 5px 11px; border-radius: 999px; font-size: 11px; color: var(--text-soft); background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .12); pointer-events: none; white-space: nowrap; }
+  .stage.is-mobile .lightbox { padding: 22px 18px; }
+  .stage.is-mobile .lightbox-figure { max-width: 100%; }
+  .stage.is-mobile .lightbox-meta { flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px 10px; }
+  .stage.is-mobile .lightbox-desc { text-align: left; }
+  .stage.is-mobile .lightbox-figure img { max-height: 560px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    .viewport { scroll-behavior: auto; }
+  }
+  @media (max-width: 620px) {
+    .hint { display: none; }
+    .toolbar { gap: 6px; }
+    .toolbar .spacer { display: none; }
+    .device-btn { margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="mock">
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Preview page">
+      <button type="button" class="seg-btn" data-goto="home" aria-pressed="false">Home</button>
+      <button type="button" class="seg-btn is-on" data-goto="gallery" aria-pressed="true">Gallery · 3-up</button>
+      <button type="button" class="seg-btn" data-goto="portfolio" aria-pressed="false">Portfolio · 3-up</button>
+      <button type="button" class="seg-btn" data-goto="about" aria-pressed="false">About</button>
+    </div>
+    <span class="spacer" aria-hidden="true"></span>
+    <span class="hint">Scroll · hover dock · click any gallery tile</span>
+    <button type="button" class="device-btn" id="deviceBtn" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>
+      <span id="deviceLabel">Phone</span>
+    </button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="chrome" aria-hidden="true">
+      <span class="lights"><i></i><i></i><i></i></span>
+      <span class="url">portfolio-max-song.github.io<span id="path">/gallery.html</span></span>
+      <span class="mock-tag">Design mockup v11</span>
+    </div>
+
+    <div class="viewport" id="viewport">
+
+      <!-- HOME -->
+      <section class="screen" data-page="home" hidden>
+        <main class="page">
+          <div class="hero">
+            <div>
+              <h1 class="hero-title">Max Song</h1>
+              <p class="hero-tagline">an engineering portfolio</p>
+            </div>
+            <img class="hero-photo" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/headshot.DJ-FWcTT_Z1Qw3G2.webp" alt="Max Song" width="302" height="200">
+          </div>
+          <div class="intro">
+            <p>Currently a fourth-year mechanical engineering student at the University of Texas at Austin. Previously worked at <a href="#" data-stub>Contoro Robotics</a> as a robotics engineering intern, creating test fixtures and streamlining the manufacturing process. At university, I work at <a href="#" data-stub>Texas Inventionworks (TIW)</a>, the campus makerspace, and was part of the <a href="#" data-stub>Texas Rocket Engineering Lab (TREL)</a>.</p>
+            <p>I enjoy making simple, useful, and repeatable things that get used.</p>
+          </div>
+          <section id="contact" class="contact" aria-labelledby="contact-title">
+            <h2 id="contact-title">Contact</h2>
+            <ul class="contact-links">
+              <li><a href="#" data-stub><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg><span>maxsong@utexas.edu</span></a></li>
+              <li><a href="#" data-stub><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.2 8.8h3.1V19H5.2zM6.7 4.6a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6ZM10.4 8.8h3v1.4c.6-1 1.8-1.7 3.3-1.7 2.6 0 3.9 1.6 3.9 4.5V19h-3.1v-5.4c0-1.5-.5-2.4-1.8-2.4-1.4 0-2.1 1-2.1 2.4V19h-3.2z"/></svg><span>LinkedIn</span></a></li>
+              <li><a href="#" data-stub><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18-6-6 6-6M15 6l6 6-6 6"/></svg><span>GitHub</span></a></li>
+              <li><a href="#" data-stub><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.5 4C8.9 4 6.8 6.3 6.8 9.2c0 1.3.7 2.9 1.9 3.4.2.1.4 0 .4-.2l.2-.9c.1-.2 0-.3-.1-.4-.4-.5-.7-1.1-.7-1.9 0-1.8 1.4-3.5 3.7-3.5 2 0 3.2 1.2 3.2 2.9 0 2.2-1 4-2.4 4-.8 0-1.4-.7-1.2-1.5.2-1 .7-2.1.7-2.8 0-.7-.4-1.2-1.1-1.2-.9 0-1.6.9-1.6 2.2 0 .8.3 1.3.3 1.3L8.9 17c-.3 1.4-.1 3.1 0 3.3 0 .1.2.2.3 0 .1-.2 1.5-1.9 2-3.6l.7-2.6c.3.7 1.3 1.2 2.4 1.2 3.1 0 5.2-2.8 5.2-6.6C19.5 5.9 16.8 4 12.5 4Z"/></svg><span>Pinterest</span></a></li>
+            </ul>
+          </section>
+          <section id="projects" class="home-projects" aria-labelledby="home-projects-title">
+            <div class="section-head">
+              <h2 id="home-projects-title"><a class="section-title-link" href="#portfolio" data-goto="portfolio">Projects</a></h2>
+            </div>
+            <div class="tile-grid" data-tile-grid>
+              <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/test-stand-banner.CPzJhvLB_Z24yoBT.webp" alt="The end-of-line gripper test stand, built as a rolling cart" loading="lazy"></span><span class="tile-text"><h3 class="tile-title">Contoro Robotics</h3><p class="tile-date">January – August 2026</p><p class="tile-blurb">End-of-line gripper test stand: IO-Link hardware and a 22-step test app.</p></span></a>
+              <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/vacuum-bagging-square.C_BkIAWf_2tPMhl.webp" alt="Vacuum bagging a carbon fiber rocket skirt" loading="lazy"></span><span class="tile-text"><h3 class="tile-title">Texas Rocket Engineering Lab</h3><p class="tile-date">September 2024 – December 2025</p><p class="tile-blurb">Carbon fiber skirts and couplers validated to 9,600 lbf.</p></span></a>
+              <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/machined-part.BaAJc0BO_ZTsvsb.webp" alt="Machined aluminum part on the mill" loading="lazy"></span><span class="tile-text"><h3 class="tile-title">Texas Inventionworks</h3><p class="tile-date">August 2024 – present</p><p class="tile-blurb">Woodshop lead and machine shop team member at the UT makerspace.</p></span></a>
+              <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/mode-measured-162hz.CsrXG2ZS_2hpQ0D.webp" alt="Laser-sheet image of the elastomer shell vibrating at 162 Hz" loading="lazy"></span><span class="tile-text"><h3 class="tile-title">A.I.M. Lab</h3><p class="tile-date">June – September 2025</p><p class="tile-blurb">NASA-funded research on fluid-like motion in an elastomer shell.</p></span></a>
+              <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/shell-cad.VNp37cqB_Z1ykPIj.webp" alt="CAD model of the PL-8 hypercar shell" loading="lazy"></span><span class="tile-text"><h3 class="tile-title">Project PL-8</h3><p class="tile-date">August 2024 – January 2025</p><p class="tile-blurb">Exterior shell design for a student-built two-seat hypercar.</p></span></a>
+              <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/ut-wallet.DgSgW0z2_hsEwr.webp" alt="A Song Leather card holder with a Longhorn inlay" loading="lazy"></span><span class="tile-text"><h3 class="tile-title">Song Leather</h3><p class="tile-date">2020 – present</p><p class="tile-blurb">Minimal leather and wood goods, since 2020.</p></span></a>
+              <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/record-player-finished-1.Dd1DwyFE_Z1WFHOu.webp" alt="The finished RFID record player" loading="lazy"></span><span class="tile-text"><h3 class="tile-title">The RFID Record Player</h3><p class="tile-date">2021</p><p class="tile-blurb">A Raspberry Pi turntable that plays Spotify from RFID cards.</p></span></a>
+              <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/macropad-main-1.BxwBvYcu_1D8OuP.webp" alt="The finished macropad on a desk" loading="lazy"></span><span class="tile-text"><h3 class="tile-title">The Macropad</h3><p class="tile-date">2024</p><p class="tile-blurb">A hand-wired Pico macropad with SLA keycaps.</p></span></a>
+              <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/woodworking-desk-riser-cad.lvbp0h8M_KNolC.webp" alt="The desk riser in Fusion 360" loading="lazy"></span><span class="tile-text"><h3 class="tile-title">The Desk Riser</h3><p class="tile-date">Personal project</p><p class="tile-blurb">A two-shelf monitor riser built to practice joinery.</p></span></a>
+              <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/phone-case.CnQmjCwJ_1ursBq.webp" alt="The finished phone case on an iPhone" loading="lazy"></span><span class="tile-text"><h3 class="tile-title">3D Printed Phone Case</h3><p class="tile-date">Personal project</p><p class="tile-blurb">A one-piece snap-on bumper case in PLA, drop tested.</p></span></a>
+              <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/lamp-cad-1.BkeUx6HK_H33V4.webp" alt="The desk lamp in Fusion 360" loading="lazy"></span><span class="tile-text"><h3 class="tile-title">The Desk Lamp</h3><p class="tile-date">In progress</p><p class="tile-blurb">A printed lamp with adjustable color temperature.</p></span></a>
+              <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/shoe-rack.BdJZKVSJ_Z1WAV9V.webp" alt="The printed connectors on the print bed" loading="lazy"></span><span class="tile-text"><h3 class="tile-title">The Shoe Rack</h3><p class="tile-date">Personal project</p><p class="tile-blurb">Printed connectors and birch dowels: $9.09.</p></span></a>
+            </div>
+          </section>
+          <section id="gallery" class="home-gallery" aria-labelledby="home-gallery-title">
+            <div class="section-head">
+              <h2 id="home-gallery-title">Gallery</h2>
+            </div>
+            <div class="gallery-rows" data-home-gallery></div>
+          </section>
+        </main>
+      </section>
+
+      <!-- GALLERY: 15 projects, 3 views each -->
+      <section class="screen" data-page="gallery">
+        <main class="page">
+          <h1 class="page-title">Gallery</h1>
+          <div class="gallery-rows" data-gallery-source>
+
+            <section class="gallery-row" data-title="Macropad" data-desc="Compact keypad with custom keycaps for shortcuts.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Macropad isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/001 - Macropad V3 - Isometric.png" alt="Macropad isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Macropad front view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/002 - Macropad V3 - Front.png" alt="Macropad front CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Macropad right view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/003 - Macropad V3 - Right.png" alt="Macropad right CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+            <section class="gallery-row" data-title="WDT Tool" data-desc="Manual coffee distribution tool.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge WDT Tool isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/004 - WTC Mk0 - Isometric.png" alt="WDT Tool isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge WDT Tool front view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/005 - WTC Mk0 - Front.png" alt="WDT Tool front CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge WDT Tool right view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/006 - WTC Mk0 - Right.png" alt="WDT Tool right CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+            <section class="gallery-row" data-title="WDT Stand" data-desc="Stand that holds the WDT tool upright.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge WDT Stand isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/007 - WTC Mk0 Stand - Isometric.png" alt="WDT Stand isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge WDT Stand front view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/008 - WTC Mk0 Stand - Front.png" alt="WDT Stand front CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge WDT Stand right view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/009 - WTC Mk0 Stand - Right.png" alt="WDT Stand right CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+            <section class="gallery-row" data-title="Bolt Action Pen" data-desc="Machined aluminum pen with a brass bolt-action mechanism.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Bolt Action Pen isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/010 - Bolt Action Pen - Isometric.png" alt="Bolt Action Pen isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Bolt Action Pen top view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/011 - Bolt Action Pen - Top.png" alt="Bolt Action Pen top CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Bolt Action Pen front view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/012 - Bolt Action Pen - Front.png" alt="Bolt Action Pen front CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+            <section class="gallery-row" data-title="Desk Lamp" data-desc="Minimal desk lamp.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Desk Lamp isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/013 - Desk Lamp No.1 - Isometric.png" alt="Desk Lamp isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Desk Lamp front view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/014 - Desk Lamp No.1 - Front.png" alt="Desk Lamp front CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Desk Lamp right view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/015 - Desk Lamp No.1 - Right.png" alt="Desk Lamp right CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+            <section class="gallery-row" data-title="Phone Case Velocity" data-desc="Minimal skeleton phone case that accentuates the Apple design aesthetic.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Phone Case Velocity isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/016 - Phone Case Velocity - Isometric.png" alt="Phone Case Velocity isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Phone Case Velocity front view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/017 - Phone Case Velocity - Front.png" alt="Phone Case Velocity front CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Phone Case Velocity right view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/018 - Phone Case Velocity - Right.png" alt="Phone Case Velocity right CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+            <section class="gallery-row" data-title="Phone Case on Phone" data-desc="Fitted view of the Velocity skeleton case on an iPhone.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Phone Case on Phone isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/019 - Phone Case Velocity Viewer - Isometric.png" alt="Phone Case on Phone isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Phone Case on Phone top view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/020 - Phone Case Velocity Viewer - Top.png" alt="Phone Case on Phone top CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Phone Case on Phone right view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/021 - Phone Case Velocity Viewer - Right.png" alt="Phone Case on Phone right CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+            <section class="gallery-row" data-title="Magnetic Keychain" data-desc="Faceted magnetic keychain that attaches to a metal wall plate.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Magnetic Keychain isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/022 - Wall Mount - Isometric.png" alt="Magnetic Keychain isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Magnetic Keychain right view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/023 - Wall Mount - Right.png" alt="Magnetic Keychain right CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Magnetic Keychain front view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/024 - Wall Mount - Front.png" alt="Magnetic Keychain front CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+            <section class="gallery-row" data-title="Pencil Holder" data-desc="Folded metal pencil holder with four angled slots.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Pencil Holder isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/025 - Pencil Holder P03 R01 - Isometric.png" alt="Pencil Holder isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Pencil Holder front view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/026 - Pencil Holder P03 R01 - Front.png" alt="Pencil Holder front CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Pencil Holder right view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/027 - Pencil Holder P03 R01 - Right.png" alt="Pencil Holder right CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+            <section class="gallery-row" data-title="Backpack Hook Bracket" data-desc="Under-desk bracket with a raised lip for hanging a backpack.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Backpack Hook Bracket isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/028 - Backpack Hook - Isometric.png" alt="Backpack Hook Bracket isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Backpack Hook Bracket top view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/029 - Backpack Hook - Top.png" alt="Backpack Hook Bracket top CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Backpack Hook Bracket right view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/030 - Backpack Hook - Right.png" alt="Backpack Hook Bracket right CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+            <section class="gallery-row" data-title="Record Player Exterior" data-desc="Compact exterior shell for the RFID record player.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Record Player Exterior isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/031 - Record Player Exterior - Isometric.png" alt="Record Player Exterior isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Record Player Exterior top view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/032 - Record Player Exterior - Top.png" alt="Record Player Exterior top CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Record Player Exterior front view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/033 - Record Player Exterior - Front.png" alt="Record Player Exterior front CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+            <section class="gallery-row" data-title="Record Player Internals" data-desc="Internal layout with RFID reader, speakers, board, and battery.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Record Player Internals isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/034 - Record Player Internals - Isometric.png" alt="Record Player Internals isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Record Player Internals top view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/035 - Record Player Internals - Top.png" alt="Record Player Internals top CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Record Player Internals front view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/036 - Record Player Internals - Front.png" alt="Record Player Internals front CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+            <section class="gallery-row" data-title="Phone Charger" data-desc="Angled wall-mounted MagSafe charging dock with cable slot.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Phone Charger isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/037 - Phone Charger - Isometric.png" alt="Phone Charger isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Phone Charger front view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/038 - Phone Charger - Front.png" alt="Phone Charger front CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Phone Charger right view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/039 - Phone Charger - Right.png" alt="Phone Charger right CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+            <section class="gallery-row" data-title="Phin Coffee Filter" data-desc="Vietnamese phin coffee filter with side pegs.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Phin Coffee Filter isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/040 - WTC Coffee Filter - Isometric.png" alt="Phin Coffee Filter isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Phin Coffee Filter front view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/041 - WTC Coffee Filter - Front.png" alt="Phin Coffee Filter front CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Phin Coffee Filter right view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/042 - WTC Coffee Filter - Right.png" alt="Phin Coffee Filter right CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+            <section class="gallery-row" data-title="Desk Tea Tray" data-desc="Flat tea tray with three circular recesses.">
+              <div class="gallery-grid">
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Desk Tea Tray isometric view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/043 - Desk Tea Tray - Isometric.png" alt="Desk Tea Tray isometric CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Desk Tea Tray top view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/044 - Desk Tea Tray - Top.png" alt="Desk Tea Tray top CAD view" loading="lazy"></button>
+                <button type="button" class="tile-media gallery-media" aria-label="Enlarge Desk Tea Tray right view"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/src/assets/images/fusion-gallery/045 - Desk Tea Tray - Right.png" alt="Desk Tea Tray right CAD view" loading="lazy"></button>
+              </div>
+            </section>
+
+          </div>
+        </main>
+      </section>
+
+      <!-- PORTFOLIO -->
+      <section class="screen" data-page="portfolio" hidden>
+        <main class="page">
+          <h1 class="page-title">Portfolio</h1>
+          <div class="tile-grid" data-tile-grid>
+            <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/test-stand-banner.CPzJhvLB_Z24yoBT.webp" alt="The end-of-line gripper test stand, built as a rolling cart" loading="lazy"></span><span class="tile-text"><h2 class="tile-title">Contoro Robotics</h2><p class="tile-date">January – August 2026</p><p class="tile-blurb">End-of-line gripper test stand: IO-Link hardware and a 22-step test app.</p></span></a>
+            <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/vacuum-bagging-square.C_BkIAWf_2tPMhl.webp" alt="Vacuum bagging a carbon fiber rocket skirt" loading="lazy"></span><span class="tile-text"><h2 class="tile-title">Texas Rocket Engineering Lab</h2><p class="tile-date">September 2024 – December 2025</p><p class="tile-blurb">Carbon fiber skirts and couplers validated to 9,600 lbf.</p></span></a>
+            <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/machined-part.BaAJc0BO_ZTsvsb.webp" alt="Machined aluminum part on the mill" loading="lazy"></span><span class="tile-text"><h2 class="tile-title">Texas Inventionworks</h2><p class="tile-date">August 2024 – present</p><p class="tile-blurb">Woodshop lead and machine shop team member at the UT makerspace.</p></span></a>
+            <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/mode-measured-162hz.CsrXG2ZS_2hpQ0D.webp" alt="Laser-sheet image of the elastomer shell vibrating at 162 Hz" loading="lazy"></span><span class="tile-text"><h2 class="tile-title">A.I.M. Lab</h2><p class="tile-date">June – September 2025</p><p class="tile-blurb">NASA-funded research on fluid-like motion in an elastomer shell.</p></span></a>
+            <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/shell-cad.VNp37cqB_Z1ykPIj.webp" alt="CAD model of the PL-8 hypercar shell" loading="lazy"></span><span class="tile-text"><h2 class="tile-title">Project PL-8</h2><p class="tile-date">August 2024 – January 2025</p><p class="tile-blurb">Exterior shell design for a student-built two-seat hypercar.</p></span></a>
+            <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/ut-wallet.DgSgW0z2_hsEwr.webp" alt="A Song Leather card holder with a Longhorn inlay" loading="lazy"></span><span class="tile-text"><h2 class="tile-title">Song Leather</h2><p class="tile-date">2020 – present</p><p class="tile-blurb">Minimal leather and wood goods, since 2020.</p></span></a>
+            <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/record-player-finished-1.Dd1DwyFE_Z1WFHOu.webp" alt="The finished RFID record player" loading="lazy"></span><span class="tile-text"><h2 class="tile-title">The RFID Record Player</h2><p class="tile-date">2021</p><p class="tile-blurb">A Raspberry Pi turntable that plays Spotify from RFID cards.</p></span></a>
+            <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/macropad-main-1.BxwBvYcu_1D8OuP.webp" alt="The finished macropad on a desk" loading="lazy"></span><span class="tile-text"><h2 class="tile-title">The Macropad</h2><p class="tile-date">2024</p><p class="tile-blurb">A hand-wired Pico macropad with SLA keycaps.</p></span></a>
+            <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/woodworking-desk-riser-cad.lvbp0h8M_KNolC.webp" alt="The desk riser in Fusion 360" loading="lazy"></span><span class="tile-text"><h2 class="tile-title">The Desk Riser</h2><p class="tile-date">Personal project</p><p class="tile-blurb">A two-shelf monitor riser built to practice joinery.</p></span></a>
+            <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/phone-case.CnQmjCwJ_1ursBq.webp" alt="The finished phone case on an iPhone" loading="lazy"></span><span class="tile-text"><h2 class="tile-title">3D Printed Phone Case</h2><p class="tile-date">Personal project</p><p class="tile-blurb">A one-piece snap-on bumper case in PLA, drop tested.</p></span></a>
+            <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/lamp-cad-1.BkeUx6HK_H33V4.webp" alt="The desk lamp in Fusion 360" loading="lazy"></span><span class="tile-text"><h2 class="tile-title">The Desk Lamp</h2><p class="tile-date">In progress</p><p class="tile-blurb">A printed lamp with adjustable color temperature.</p></span></a>
+            <a class="tile" href="#" data-stub><span class="tile-media"><img class="tile-img" src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/shoe-rack.BdJZKVSJ_Z1WAV9V.webp" alt="The printed connectors on the print bed" loading="lazy"></span><span class="tile-text"><h2 class="tile-title">The Shoe Rack</h2><p class="tile-date">Personal project</p><p class="tile-blurb">Printed connectors and birch dowels: $9.09.</p></span></a>
+          </div>
+        </main>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="screen" data-page="about" hidden>
+        <main class="page">
+          <h1 class="page-title">About</h1>
+          <div class="about-body">
+            <p>I'm Max, an engineer and designer drawn to practical, aesthetic design, with a love for minimalism. I'm studying mechanical engineering at the University of Texas at Austin.</p>
+            <p>Right now I work at <a href="#" data-stub>Texas Inventionworks</a>, the campus makerspace, where I lead the woodshop and teach on the machine shop team. Previously I worked at <a href="#" data-stub>Contoro Robotics</a> as a robotics engineering intern, creating test fixtures and streamlining the manufacturing process, and I was part of the <a href="#" data-stub>Texas Rocket Engineering Lab</a>.</p>
+            <p>On the side, I still make things for people. <a href="#" data-stub>Song Leather</a> started in high school as a small leather goods business and these days mostly runs as gifts for friends and family. I design small everyday objects when something around my apartment annoys me enough — a phone case, a desk lamp, a shoe rack that cost $9.09 to build. And I play volleyball with UT's men's club team.</p>
+            <p>Thanks for reading about me. Feel free to message me — I'd love to talk!</p>
+          </div>
+          <div class="photo-grid">
+            <img src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/golf.CPdM9zO1_1V9fz0.webp" alt="Out golfing" loading="lazy">
+            <img src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/paintball.H4umo9nt_L1rCQ.webp" alt="Playing paintball" loading="lazy">
+            <img src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/dog.C5jFKj0t_ZcU9t1.webp" alt="My dog" loading="lazy">
+            <img src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/carnitas.DKxIiX0K_Z1SRGb6.webp" alt="Trying carnitas around Austin" loading="lazy">
+            <img src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/argon.APvVgi3w_16y4Mh.webp" alt="Out with friends" loading="lazy">
+            <img src="file:///C:/Users/msong/Desktop/Apply/Portfolio_Official/dist/_astro/dinner.CG38Tv7e_Z10ugHt.webp" alt="Dinner with friends" loading="lazy">
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <nav class="dock" aria-label="Primary">
+      <a class="dock-link" href="#home" data-goto="home" aria-label="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.5V20h5v-5.5h3V20h5V9.5"/></svg><span class="label">Home</span>
+      </a>
+      <a class="dock-link is-active" href="#gallery" data-goto="gallery" aria-current="page" aria-label="Gallery">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg><span class="label">Gallery</span>
+      </a>
+      <a class="dock-link" href="#contact" data-goto="contact" aria-label="Contact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2.1Z"/></svg><span class="label">Contact</span>
+      </a>
+      <a class="dock-link" href="#about" data-goto="about" aria-label="About">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20.2c.7-3.6 3.4-5.7 7.2-5.7s6.5 2.1 7.2 5.7"/></svg><span class="label">About</span>
+      </a>
+    </nav>
+
+    <div class="lightbox" id="lightbox" aria-hidden="true">
+      <div class="lightbox-figure">
+        <img id="lightboxImg" alt="">
+        <div class="lightbox-meta">
+          <span class="lightbox-title" id="lightboxTitle"></span>
+          <span class="lightbox-desc" id="lightboxDesc"></span>
+        </div>
+      </div>
+      <span class="lightbox-hint">Click anywhere or press Esc to close</span>
+    </div>
+  </div>
+
+  <p class="notes">
+    <span><b>Gallery</b> 15 projects × 3 views; final titles and descriptions applied.</span>
+    <span><b>Zoom widget</b> Borderless caption sits below the image.</span>
+    <span><b>Phone</b> Projects 2 across; Gallery 3 across; dock tightens under 340px.</span>
+  </p>
+</div>
+
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const viewport = document.getElementById('viewport');
+  const pathEl = document.getElementById('path');
+  const deviceBtn = document.getElementById('deviceBtn');
+  const deviceLabel = document.getElementById('deviceLabel');
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxTitle = document.getElementById('lightboxTitle');
+  const lightboxDesc = document.getElementById('lightboxDesc');
+  const sections = Array.from(document.querySelectorAll('[data-page]'));
+  const dockLinks = Array.from(document.querySelectorAll('.dock-link'));
+  const tabs = Array.from(document.querySelectorAll('.seg-btn'));
+  const routes = { home: '/', gallery: '/gallery.html', portfolio: '/projects.html', about: '/about.html', contact: '/#contact' };
+  let lastGalleryButton = null;
+
+  const gallerySource = document.querySelector('[data-gallery-source]');
+  const homeGallery = document.querySelector('[data-home-gallery]');
+  if (gallerySource && homeGallery) homeGallery.innerHTML = gallerySource.innerHTML;
+
+  function openLightbox(button) {
+    const img = button.querySelector('img');
+    if (!img) return;
+    const row = button.closest('.gallery-row');
+    lastGalleryButton = button;
+    lightboxTitle.textContent = (row && row.dataset.title) || img.alt;
+    lightboxDesc.textContent = (row && row.dataset.desc) || '';
+    lightboxImg.src = img.currentSrc || img.src;
+    lightboxImg.alt = img.alt;
+    lightbox.classList.add('is-open');
+    lightbox.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeLightbox(restoreFocus) {
+    if (!lightbox.classList.contains('is-open')) return;
+    lightbox.classList.remove('is-open');
+    lightbox.setAttribute('aria-hidden', 'true');
+    if (restoreFocus && lastGalleryButton) lastGalleryButton.focus({ preventScroll: true });
+  }
+
+  function go(target) {
+    if (!routes[target]) return;
+    closeLightbox(false);
+    const page = target === 'contact' ? 'home' : target;
+    sections.forEach(function (section) {
+      section.hidden = section.dataset.page !== page;
+    });
+    dockLinks.forEach(function (link) {
+      const on = link.dataset.goto === page;
+      link.classList.toggle('is-active', on);
+      if (on) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    tabs.forEach(function (tab) {
+      const on = tab.dataset.goto === page;
+      tab.classList.toggle('is-on', on);
+      tab.setAttribute('aria-pressed', String(on));
+    });
+    pathEl.textContent = routes[target];
+    document.querySelectorAll('.tile').forEach(function (tile) { tile.style.opacity = ''; });
+    viewport.scrollTop = 0;
+    if (target === 'contact') {
+      const contact = document.getElementById('contact');
+      if (contact) {
+        const top = contact.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop - 28;
+        viewport.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
+    }
+  }
+
+  document.addEventListener('click', function (event) {
+    const goto = event.target.closest('[data-goto]');
+    if (goto) {
+      event.preventDefault();
+      go(goto.dataset.goto);
+      return;
+    }
+    const galleryButton = event.target.closest('.gallery-media');
+    if (galleryButton) {
+      event.preventDefault();
+      openLightbox(galleryButton);
+      return;
+    }
+    const stub = event.target.closest('[data-stub]');
+    if (stub) event.preventDefault();
+  });
+
+  lightbox.addEventListener('click', function () { closeLightbox(true); });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeLightbox(true);
+  });
+
+  deviceBtn.addEventListener('click', function () {
+    const mobile = stage.classList.toggle('is-mobile');
+    deviceBtn.setAttribute('aria-pressed', String(mobile));
+    deviceLabel.textContent = mobile ? 'Desktop' : 'Phone';
+    viewport.scrollTop = 0;
+  });
+
+  document.querySelectorAll('[data-tile-grid]').forEach(function (grid) {
+    const tiles = Array.from(grid.children);
+    tiles.forEach(function (tile, i) {
+      tile.addEventListener('pointerenter', function (event) {
+        if (event.pointerType === 'touch') return;
+        const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+        tiles.forEach(function (other, j) {
+          const distance = Math.max(
+            Math.abs(Math.floor(i / cols) - Math.floor(j / cols)),
+            Math.abs((i % cols) - (j % cols))
+          );
+          other.style.opacity = distance === 0 ? '1' : distance === 1 ? '0.88' : '0.68';
+        });
+      });
+    });
+    grid.addEventListener('pointerleave', function () {
+      tiles.forEach(function (tile) { tile.style.opacity = ''; });
+    });
+  });
+
+  go('gallery');
+})();
+</script>
+</body>
+</html>

@@ -6,9 +6,10 @@ export interface GalleryProject {
 
 export const galleryProjects: GalleryProject[] = [
   {
-    sourceName: 'Macropad V3',
-    title: 'Macropad',
-    description: 'Compact keypad with custom keycaps for shortcuts.',
+    sourceName: 'Natalies Pond',
+    title: "Natalie's Pond",
+    description:
+      'Modular 3D-printed koi pond brick set with translucent water, a layered lotus, and a koi.',
   },
   {
     sourceName: 'WTC Mk0',
@@ -21,15 +22,19 @@ export const galleryProjects: GalleryProject[] = [
     description: 'Stand that holds the WDT tool upright.',
   },
   {
-    sourceName: 'Natalies Pond',
-    title: "Natalie's Pond",
-    description:
-      'Modular 3D-printed koi pond brick set with translucent water, a layered lotus, and a koi.',
+    sourceName: 'Macropad V3',
+    title: 'Macropad',
+    description: 'Compact keypad with custom keycaps for shortcuts.',
   },
   {
     sourceName: 'Bolt Action Pen',
     title: 'Bolt Action Pen',
     description: 'Machined aluminum pen with a brass bolt-action mechanism.',
+  },
+  {
+    sourceName: 'The Duet',
+    title: 'The Duet',
+    description: 'Two-piece folding wallet in full-grain Buttero leather.',
   },
   {
     sourceName: 'Desk Lamp No.1',
@@ -92,6 +97,12 @@ export const galleryProjects: GalleryProject[] = [
     sourceName: 'Desk Tea Tray',
     title: 'Desk Tea Tray',
     description: 'Flat tea tray with three circular recesses.',
+  },
+  {
+    sourceName: 'The Chord',
+    title: 'The Chord',
+    description:
+      'Hand-stitched vertical bifold wallet in full-grain Buttero leather.',
   },
   {
     sourceName: 'Laser Sheet Rig',
